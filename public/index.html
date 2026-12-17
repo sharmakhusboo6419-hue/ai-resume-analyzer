@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Resume Analyzer</title>
+  <meta name="description" content="Check your resume against a job advert. See which keywords match, what to fix first, and get an AI review.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='3' fill='%2316213d'/%3E%3Cpath d='M10 10h12v5H10z' fill='%23ffe34d'/%3E%3Cpath d='M10 20h9' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="wrap top">
+    <a href="/" class="brand">AI Resume Analyzer</a>
+    <nav aria-label="Main">
+      <a href="#check">Check</a>
+      <a href="#rewrite">Rewrite</a>
+      <a href="#how">How it scores</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section id="check" class="check">
+      <div>
+        <h1>See what a recruiter would <mark class="keyword">highlight</mark></h1>
+        <p class="lead">Check your resume against a job advert and find out what to fix first.</p>
+
+        <form id="checkForm" novalidate>
+          <label for="role">Job you are applying for</label>
+          <input id="role" name="role" maxlength="100" placeholder="e.g. Data Analyst" autocomplete="off">
+
+          <label for="resume">Your resume</label>
+          <input id="resume" name="resume" type="file" accept=".pdf,.txt" aria-describedby="resumeHint">
+          <p id="resumeHint" class="hint">PDF or TXT, up to 4 MB</p>
+
+          <label for="keywords">Keywords from the job advert</label>
+          <textarea id="keywords" name="keywords" rows="3" maxlength="2000" placeholder="e.g. Python, SQL, Power BI, Excel" aria-describedby="keywordsHint"></textarea>
+          <p id="keywordsHint" class="hint">Separate them with commas</p>
+
+          <button type="submit">Check my resume</button>
+          <p id="checkError" class="error" role="alert"></p>
+          <p class="hint">Your resume text is sent to Google Gemini for the AI review. This site does not save it.</p>
+        </form>
+      </div>
+
+      <div class="sheet-area">
+        <div class="legend">
+          <span id="sheetLabel">Example</span>
+          <span><mark class="keyword">Keyword</mark> <mark class="result">Result</mark> <mark class="verb">Action verb</mark></span>
+        </div>
+        <div id="sheet" class="sheet" tabindex="0" role="region" aria-label="Resume with highlights"><strong>Asha Rao</strong>
+asha@example.com
+
+Skills
+<mark class="keyword">Python</mark>, <mark class="keyword">SQL</mark>, <mark class="keyword">Excel</mark>, Canva
+
+Projects
+• <mark class="verb">Built</mark> a sales dashboard in <mark class="keyword">Python</mark> for <mark class="result">200+</mark> users
+• <mark class="verb">Reduced</mark> weekly report time by <mark class="result">30%</mark>
+• Was responsible for the college fest website
+• <mark class="verb">Trained</mark> <mark class="result">40 students</mark> in <mark class="keyword">Excel</mark>
+
+Education
+BCA, Bengaluru</div>
+      </div>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="scoreHeading" hidden>
+      <div>
+        <h2 id="scoreHeading" tabindex="-1">Estimated score</h2>
+        <p class="total"><span id="total"></span> out of 100</p>
+        <div id="areas"></div>
+        <p class="hint">A guide based on common resume advice. Every company's hiring software works differently.</p>
+      </div>
+      <div>
+        <h2>What to fix</h2>
+        <ul id="tips"></ul>
+      </div>
+      <div class="review">
+        <h2>AI review</h2>
+        <div id="review" class="prose" aria-live="polite"></div>
+        <button type="button" id="retry" class="quiet" hidden>Try the AI review again</button>
+        <button type="button" id="download" class="quiet" hidden>Download review</button>
+      </div>
+    </section>
+
+    <section id="rewrite" class="rewrite">
+      <div>
+        <h2>Rewrite a weak bullet point</h2>
+        <p>Paste one line and get three stronger versions. Replace every [X] with your real number, and only use what is true.</p>
+      </div>
+      <form id="rewriteForm" novalidate>
+        <label for="bulletRole">Job you are applying for</label>
+        <input id="bulletRole" maxlength="100" placeholder="e.g. Software Engineering Intern" autocomplete="off">
+        <label for="bullet">Bullet point</label>
+        <textarea id="bullet" rows="3" maxlength="1000" placeholder="e.g. I was responsible for the company website and fixing bugs."></textarea>
+        <button type="submit">Rewrite it</button>
+        <p id="rewriteError" class="error" role="alert"></p>
+        <div id="rewriteAnswer" class="prose" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section id="how" class="how">
+      <h2>How the score works</h2>
+      <dl>
+        <div><dt>Keywords <span>40%</span></dt><dd>How many of your keywords appear as whole words.</dd></div>
+        <div><dt>Experience <span>30%</span></dt><dd>An experience or projects section, action verbs, and results with numbers.</dd></div>
+        <div><dt>Education <span>15%</span></dt><dd>An education section and a named degree or diploma.</dd></div>
+        <div><dt>Structure <span>15%</span></dt><dd>Contact details, a skills section, bullet points and a sensible length.</dd></div>
+      </dl>
+      <p>The score follows fixed rules, so the same resume always gets the same score. The written review comes from Google Gemini and can make mistakes.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">Built by Khusboo Sharma with Python, Flask and Google Gemini.</footer>
+  <script src="/app.js"></script>
+</body>
+</html>

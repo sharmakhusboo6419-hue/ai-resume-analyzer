@@ -1,0 +1,7 @@
+.env
+.streamlit
+.venv
+venv
+tests
+app.py
+/requirements.txt
