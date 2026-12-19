@@ -5,15 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Resume Analyzer</title>
   <meta name="description" content="Check your resume against a job advert. See which keywords match, what to fix first, and get an AI review.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='3' fill='%2316213d'/%3E%3Cpath d='M10 10h12v5H10z' fill='%23ffe34d'/%3E%3Cpath d='M10 20h9' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='3' fill='%230e5a47'/%3E%3Cpath d='M9 9.5l14-1v5l-14 1z' fill='%23ffd93d'/%3E%3Cpath d='M10 20h12M10 24h8' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5efe4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,0..100&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="wrap top">
-    <a href="/" class="brand">AI Resume Analyzer</a>
+    <a href="/" class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="5" y="2" width="22" height="28" rx="3" fill="#0e5a47"/>
+        <path d="M9 9.5l14-1v5l-14 1z" fill="#ffd93d"/>
+        <path d="M10 20h12M10 24h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>AI Resume Analyzer</span>
+    </a>
     <nav aria-label="Main">
       <a href="#check">Check</a>
       <a href="#rewrite">Rewrite</a>
@@ -23,7 +31,8 @@
 
   <main class="wrap">
     <section id="check" class="check">
-      <div>
+      <div class="intro">
+        <p class="eyebrow">Free resume check for students and freshers</p>
         <h1>See what a recruiter would <mark class="keyword">highlight</mark></h1>
         <p class="lead">Check your resume against a job advert and find out what to fix first.</p>
 
@@ -55,6 +64,7 @@
           <span id="sheetLabel">Example</span>
           <span><mark class="keyword">Keyword</mark> <mark class="result">Result</mark> <mark class="verb">Action verb</mark> <mark class="weak">Weak phrase</mark></span>
         </div>
+        <div class="stack">
         <div id="sheet" class="sheet" tabindex="0" role="region" aria-label="Resume with highlights"><strong>Asha Rao</strong>
 asha@example.com
 
@@ -69,17 +79,20 @@ Projects
 
 Education
 BCA, Bengaluru</div>
+        </div>
       </div>
     </section>
 
     <section id="results" class="results" aria-labelledby="scoreHeading" hidden>
-      <div>
+      <div class="score-card">
         <h2 id="scoreHeading" tabindex="-1">Estimated score</h2>
-        <p class="total"><span id="total"></span> out of 100</p>
+        <div class="gauge">
+          <p class="total"><span id="total"></span> <span class="out">out of 100</span></p>
+        </div>
         <div id="areas"></div>
         <p class="hint">A guide based on common resume advice. Every company's hiring software works differently.</p>
       </div>
-      <div>
+      <div class="fix-card">
         <h2>What to fix</h2>
         <ul id="tips"></ul>
       </div>
@@ -92,7 +105,8 @@ BCA, Bengaluru</div>
     </section>
 
     <section id="rewrite" class="rewrite">
-      <div>
+      <div class="rewrite-intro">
+        <p class="eyebrow">AI rewriter</p>
         <h2>Rewrite a weak bullet point</h2>
         <p>Paste one line and get three stronger versions. Replace every [X] with your real number, and only use what is true.</p>
       </div>
@@ -108,18 +122,19 @@ BCA, Bengaluru</div>
     </section>
 
     <section id="how" class="how">
+      <p class="eyebrow">Fixed rules, no guesswork</p>
       <h2>How the score works</h2>
       <dl>
-        <div><dt>Keywords <span>40%</span></dt><dd>How many of your keywords appear as whole words.</dd></div>
-        <div><dt>Experience <span>30%</span></dt><dd>An experience or projects section, action verbs, and results with numbers. Phrases like “responsible for” are marked in red so you can rewrite them.</dd></div>
-        <div><dt>Education <span>15%</span></dt><dd>An education section and a named degree or diploma.</dd></div>
-        <div><dt>Structure <span>15%</span></dt><dd>Contact details, a skills section, bullet points and a sensible length.</dd></div>
+        <div><dt><span>40%</span> Keywords</dt><dd>How many of your keywords appear as whole words.</dd></div>
+        <div><dt><span>30%</span> Experience</dt><dd>An experience or projects section, action verbs, and results with numbers. Phrases like “responsible for” are marked in red so you can rewrite them.</dd></div>
+        <div><dt><span>15%</span> Education</dt><dd>An education section and a named degree or diploma.</dd></div>
+        <div><dt><span>15%</span> Structure</dt><dd>Contact details, a skills section, bullet points and a sensible length.</dd></div>
       </dl>
       <p>The score follows fixed rules, so the same resume always gets the same score. The written review comes from Google Gemini and can make mistakes.</p>
     </section>
   </main>
 
-  <footer class="wrap">Built by Khusboo Sharma with Python, Flask and Google Gemini.</footer>
+  <footer class="wrap"><p>Built by Khusboo Sharma with Python, Flask and Google Gemini.</p></footer>
   <script src="/app.js"></script>
 </body>
 </html>

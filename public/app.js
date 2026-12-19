@@ -78,6 +78,9 @@ function rewriteLine(line) {
   $('bullet').focus({ preventScroll: true });
 }
 
+// Presentational only: names the colour band for a 0-100 score.
+const band = score => (score >= 75 ? 'good' : score >= 50 ? 'fair' : 'low');
+
 function showScore(data) {
   $('sheetLabel').textContent = 'Your resume';
   let offset = 0;
@@ -99,10 +102,15 @@ function showScore(data) {
     return mark;
   }));
   $('sheet').scrollTop = 0;
-  $('total').textContent = Math.round(data.total);
+  const total = Math.round(data.total);
+  $('total').textContent = total;
+  const gauge = $('total').closest('.gauge');
+  gauge.style.setProperty('--score', total);
+  gauge.dataset.band = band(total);
   $('areas').replaceChildren(...['Keywords', 'Experience', 'Education', 'Structure'].map(name => {
     const value = Math.round(data.scores[name]);
     const row = element('div', undefined, 'area');
+    row.dataset.band = band(value);
     const label = element('p');
     label.append(element('strong', name), element('span', `${value} / 100`));
     const bar = element('progress');
