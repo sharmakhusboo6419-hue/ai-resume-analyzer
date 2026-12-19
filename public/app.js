@@ -240,3 +240,28 @@ $('download').addEventListener('click', () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
+
+// A resume made in the builder arrives here as a Word file, ready to check.
+(function useBuiltResume() {
+  let built;
+  try {
+    built = JSON.parse(sessionStorage.getItem('builtResume'));
+    sessionStorage.removeItem('builtResume');
+  } catch {
+    return;
+  }
+  if (!built?.data) return;
+  try {
+    const bytes = Uint8Array.from(atob(built.data.split(',')[1]), char => char.charCodeAt(0));
+    const files = new DataTransfer();
+    files.items.add(new File([bytes], built.name, {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    }));
+    $('resume').files = files.files;
+  } catch {
+    return; // an older browser: the person can still upload the downloaded file
+  }
+  if (built.role && !$('role').value) $('role').value = built.role;
+  $('resumeHint').textContent = `Using the resume you built (${built.name}). Now add keywords or paste the job advert, then check it.`;
+  $('advert').focus();
+})();

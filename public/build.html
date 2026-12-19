@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume Builder · AI Resume Analyzer</title>
+  <meta name="description" content="Fill in a simple form and get a clean, one-column resume as a PDF or Word file, then check it against a job advert.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='3' fill='%230e5a47'/%3E%3Cpath d='M9 9.5l14-1v5l-14 1z' fill='%23ffd93d'/%3E%3Cpath d='M10 20h12M10 24h8' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5efe4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,0..100&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="build-page">
+  <header class="wrap top">
+    <a href="/" class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="5" y="2" width="22" height="28" rx="3" fill="#0e5a47"/>
+        <path d="M9 9.5l14-1v5l-14 1z" fill="#ffd93d"/>
+        <path d="M10 20h12M10 24h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>AI Resume Analyzer</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="/#check">Check</a>
+      <a href="/build.html" aria-current="page">Build</a>
+      <a href="/#rewrite">Rewrite</a>
+      <a href="/#how">How it scores</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="build-intro">
+      <p class="eyebrow">Resume builder</p>
+      <h1>Build a resume hiring software can <mark class="keyword">read</mark></h1>
+      <p class="lead">Fill in what you have and watch your resume take shape. Download it as a PDF or Word file, or check it against a job advert straight away.</p>
+    </section>
+
+    <div class="builder">
+      <form id="buildForm" class="build-form" novalidate>
+        <fieldset class="block">
+          <legend>About you</legend>
+          <div class="pair">
+            <div>
+              <label for="b-name">Full name</label>
+              <input id="b-name" data-key="name" maxlength="200" autocomplete="name" placeholder="e.g. Asha Rao">
+            </div>
+            <div>
+              <label for="b-role">Job you are aiming for</label>
+              <input id="b-role" data-key="role" maxlength="100" autocomplete="off" placeholder="e.g. Data Analyst" aria-describedby="b-roleHint">
+              <p id="b-roleHint" class="hint">Not printed. Used when you check the resume.</p>
+            </div>
+            <div>
+              <label for="b-email">Email</label>
+              <input id="b-email" data-key="email" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com">
+            </div>
+            <div>
+              <label for="b-phone">Phone</label>
+              <input id="b-phone" data-key="phone" type="tel" maxlength="200" autocomplete="tel" placeholder="+91 98765 43210">
+            </div>
+            <div>
+              <label for="b-location">City</label>
+              <input id="b-location" data-key="location" maxlength="200" autocomplete="address-level2" placeholder="e.g. Bengaluru">
+            </div>
+            <div>
+              <label for="b-links">LinkedIn, GitHub or portfolio</label>
+              <input id="b-links" data-key="links" maxlength="200" autocomplete="url" placeholder="linkedin.com/in/asharao">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Summary <span class="optional">(optional)</span></legend>
+          <label for="b-summary" class="visually-hidden">Summary</label>
+          <textarea id="b-summary" data-key="summary" rows="3" maxlength="3000" placeholder="Two or three lines: who you are, what you are good at, and what you are looking for." aria-describedby="b-summaryHint"></textarea>
+          <p id="b-summaryHint" class="hint">Keep it short. Name the job and two or three of your strongest skills.</p>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Experience and internships</legend>
+          <div id="experienceList" class="entries" data-section="experience"></div>
+          <button type="button" class="quiet small add" data-add="experience">+ Add experience</button>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Projects</legend>
+          <div id="projectsList" class="entries" data-section="projects"></div>
+          <button type="button" class="quiet small add" data-add="projects">+ Add a project</button>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Education</legend>
+          <div id="educationList" class="entries" data-section="education"></div>
+          <button type="button" class="quiet small add" data-add="education">+ Add education</button>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Skills</legend>
+          <label for="b-skills" class="visually-hidden">Skills</label>
+          <textarea id="b-skills" data-key="skills" rows="2" maxlength="3000" placeholder="e.g. Python, SQL, Excel, Power BI, Communication" aria-describedby="b-skillsHint"></textarea>
+          <p id="b-skillsHint" class="hint">Separate them with commas. Use the words the job advert uses.</p>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Certifications and achievements <span class="optional">(optional)</span></legend>
+          <label for="b-extras" class="visually-hidden">Certifications and achievements</label>
+          <textarea id="b-extras" data-key="extras" rows="3" maxlength="3000" placeholder="One per line, e.g. Google Data Analytics Certificate (2025)"></textarea>
+        </fieldset>
+
+        <div class="build-footer">
+          <p class="hint">Your resume is saved in this browser only, so you can come back to it. Nothing is stored on our server.</p>
+          <button type="button" id="clearAll" class="quiet small">Start again</button>
+        </div>
+      </form>
+
+      <div class="preview-area">
+        <div class="preview-actions">
+          <button type="button" id="downloadPdf">Download PDF</button>
+          <button type="button" id="downloadWord" class="quiet">Download Word</button>
+          <button type="button" id="checkBuilt" class="quiet">Check this resume</button>
+        </div>
+        <p id="buildStatus" class="hint build-status" role="status" aria-live="polite"></p>
+        <article id="preview" class="resume-paper" aria-label="Resume preview"></article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wrap">Built by Khusboo Sharma with Python, Flask and Google Gemini.</footer>
+
+  <template id="tpl-experience">
+    <div class="entry">
+      <div class="entry-head"><p class="entry-title"></p><button type="button" class="remove">Remove</button></div>
+      <div class="pair">
+        <div><label>Role</label><input data-key="role" maxlength="200" placeholder="e.g. Data Analyst Intern"></div>
+        <div><label>Company or organisation</label><input data-key="org" maxlength="200" placeholder="e.g. Acme Retail"></div>
+        <div><label>Dates</label><input data-key="dates" maxlength="200" placeholder="e.g. Jun 2025 – Aug 2025"></div>
+      </div>
+      <label>What you did</label>
+      <textarea data-key="bullets" rows="4" maxlength="3000" placeholder="One point per line, e.g.&#10;Built a sales dashboard used by 200+ staff&#10;Cut weekly report time by 30%"></textarea>
+      <p class="hint">One point per line. Start with an action verb and add a number where you can.</p>
+    </div>
+  </template>
+
+  <template id="tpl-projects">
+    <div class="entry">
+      <div class="entry-head"><p class="entry-title"></p><button type="button" class="remove">Remove</button></div>
+      <div class="pair">
+        <div><label>Project name</label><input data-key="name" maxlength="200" placeholder="e.g. Library booking app"></div>
+        <div><label>Tools used</label><input data-key="tech" maxlength="200" placeholder="e.g. Python, Flask, SQLite"></div>
+        <div><label>Link <span class="optional">(optional)</span></label><input data-key="link" maxlength="200" placeholder="e.g. github.com/asharao/library"></div>
+      </div>
+      <label>What you built</label>
+      <textarea data-key="bullets" rows="3" maxlength="3000" placeholder="One point per line, e.g.&#10;Designed a booking app used by 3 college libraries"></textarea>
+      <p class="hint">One point per line. Say what it does and what changed because of it.</p>
+    </div>
+  </template>
+
+  <template id="tpl-education">
+    <div class="entry">
+      <div class="entry-head"><p class="entry-title"></p><button type="button" class="remove">Remove</button></div>
+      <div class="pair">
+        <div><label>Degree or course</label><input data-key="degree" maxlength="200" placeholder="e.g. BCA, B.Tech in Computer Science"></div>
+        <div><label>College or school</label><input data-key="school" maxlength="200" placeholder="e.g. Presidency College, Bengaluru"></div>
+        <div><label>Years</label><input data-key="dates" maxlength="200" placeholder="e.g. 2022 – 2025"></div>
+        <div><label>Grade <span class="optional">(optional)</span></label><input data-key="score" maxlength="200" placeholder="e.g. CGPA 8.4 / 10"></div>
+      </div>
+    </div>
+  </template>
+
+  <script src="/build.js"></script>
+</body>
+</html>

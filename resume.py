@@ -131,7 +131,8 @@ def _read_docx(data):
                     continue
                 for paragraph in ElementTree.fromstring(archive.read(part)).iter(f"{word}p"):
                     pieces = []
-                    for node in paragraph.iter():
+                    # Only text runs: a paragraph's settings also contain <w:tab> elements (tab stops).
+                    for node in (node for run in paragraph.iter(f"{word}r") for node in run.iter()):
                         if node.tag == f"{word}t":
                             pieces.append(node.text or "")
                         elif node.tag == f"{word}tab":

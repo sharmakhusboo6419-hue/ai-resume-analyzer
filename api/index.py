@@ -1,17 +1,19 @@
 """The website's server: scores resumes and passes questions to Gemini."""
+import io
 import os
 import sys
 import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_file
 from werkzeug.exceptions import HTTPException
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ai import AIError, analyze_resume, rewrite_bullet  # noqa: E402
+from builder import BuildError, clean, file_name, to_docx  # noqa: E402
 from resume import ResumeError, highlight, keywords_from_advert, parse_keywords, read_resume, score_resume  # noqa: E402
 
 # On Vercel the files in public/ are served directly. This also serves them on your own computer.
@@ -106,6 +108,20 @@ def rewrite():
 @app.errorhandler(Refused)
 def refused(error):
     return jsonify(error=str(error)), error.status
+
+
+@app.post("/api/docx")
+def docx():
+    """The resume builder's form as a Word file. Nothing is saved."""
+    resume = clean(request.get_json(silent=True))
+    return send_file(
+        io.BytesIO(to_docx(resume)), as_attachment=True, download_name=file_name(resume),
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+
+
+@app.errorhandler(BuildError)
+def bad_build(error):
+    return jsonify(error=str(error)), 400
 
 
 @app.errorhandler(ResumeError)

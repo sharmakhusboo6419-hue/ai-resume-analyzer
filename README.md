@@ -8,6 +8,7 @@ The website shows the resume with matched keywords, results and action verbs hig
 - Paste a job advert and the app picks out the skills it asks for as keywords.
 - Other spellings of a skill count as a match: "JS" for JavaScript, "PowerBI" for Power BI, "Postgres" for PostgreSQL.
 - Weak phrases such as "responsible for" or "worked on" are marked in red. Click one to send that line to the bullet rewriter.
+- Build a resume from scratch at `/build.html`: fill in a form, watch a live preview, then download it as a PDF or an editable Word file, or send it straight to the checker. Progress is saved in the browser only.
 
 ## Run the website
 
@@ -40,9 +41,10 @@ streamlit run app.py
 
 ## Files
 
-- `public/`: the web page
+- `public/`: the web pages (`index.html` is the checker, `build.html` the resume builder)
 - `api/index.py`: the website's server
 - `resume.py`: reading files, scoring and highlighting
+- `builder.py`: turning the resume builder's form into a Word file
 - `ai.py`: Gemini requests
 - `app.py`: the Streamlit version
 - `tests/`: run with `pip install pytest` and `python -m pytest` after installing both requirements files
