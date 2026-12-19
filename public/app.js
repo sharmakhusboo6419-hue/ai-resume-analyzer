@@ -81,6 +81,16 @@ function rewriteLine(line) {
 // Presentational only: names the colour band for a 0-100 score.
 const band = score => (score >= 75 ? 'good' : score >= 50 ? 'fair' : 'low');
 
+// Presentational only: shows the bottom fade and "Scroll to read more" while the sheet has more text below.
+function updateSheetCue() {
+  const sheet = $('sheet');
+  const more = sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop > 4;
+  sheet.parentElement.classList.toggle('has-more', more);
+}
+$('sheet').addEventListener('scroll', updateSheetCue, { passive: true });
+window.addEventListener('resize', updateSheetCue);
+updateSheetCue();
+
 function showScore(data) {
   $('sheetLabel').textContent = 'Your resume';
   let offset = 0;
@@ -102,6 +112,7 @@ function showScore(data) {
     return mark;
   }));
   $('sheet').scrollTop = 0;
+  updateSheetCue();
   const total = Math.round(data.total);
   $('total').textContent = total;
   const gauge = $('total').closest('.gauge');

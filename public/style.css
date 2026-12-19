@@ -23,6 +23,10 @@
   --weak-hover: #ffa996;
   --red: #b3261e;
   --amber: #b86e00;
+  /* Score bands, drawn on the dark score card: one set for the ring and every bar. */
+  --band-low: #ff8f78;     /* coral, below 50 */
+  --band-fair: #f5b83d;    /* amber, 50-74 */
+  --band-good: #5fd39f;    /* emerald, 75 and up */
   --error: #a3221a;
   --display: "Fraunces", Georgia, "Times New Roman", serif;
   --shadow-soft: 0 1px 2px rgba(60, 44, 20, 0.08), 0 18px 40px -24px rgba(60, 44, 20, 0.35);
@@ -161,6 +165,22 @@ button.small { min-height: 2.5rem; margin-top: 0.6rem; padding: 0.45rem 1rem; }
   line-height: 1.9;
   scrollbar-color: var(--line) transparent;
 }
+.sheet-fade {
+  position: absolute;
+  inset: auto 1px 1px;
+  height: 6rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.9rem;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff 78%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.sheet-fade span { padding: 0.25rem 0.8rem; font-size: 0.85rem; font-weight: 700; color: var(--green-dark); background: var(--keyword); border-radius: 0.45em 0.2em 0.5em 0.25em / 0.3em 0.5em 0.25em 0.55em; }
+.sheet-fade span::after { content: " \2193"; }
+.stack.has-more .sheet-fade { opacity: 1; }
 .sheet strong { font-family: var(--display); font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
 
 /* Results */
@@ -178,38 +198,50 @@ button.small { min-height: 2.5rem; margin-top: 0.6rem; padding: 0.45rem 1rem; }
 }
 .score-card, .fix-card, .review { padding: clamp(1.4rem, 3.5vw, 2.25rem); background: var(--paper); border-radius: 0.9rem; box-shadow: var(--shadow-soft); min-width: 0; }
 .score-card h2 { margin-bottom: 1.4rem; }
+.score-card {
+  --paper: var(--green-dark);
+  --soft: #cfe3d8;
+  color: #fff;
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(95, 211, 159, 0.16), transparent 60%),
+    var(--green-dark);
+  box-shadow: 0 2px 4px rgba(9, 63, 50, 0.2), 0 30px 60px -30px rgba(9, 63, 50, 0.7);
+}
+.score-card h2 { font-size: clamp(1.8rem, 3vw, 2.3rem); }
+.score-card :focus-visible, .score-card h2:focus { outline-color: var(--keyword); }
+.score-card .stroke { color: var(--ink); background: var(--keyword); padding: 0 0.14em; }
+.fix-card, .review { box-shadow: 0 1px 2px rgba(60, 44, 20, 0.08); border: 1px solid var(--line); }
+.fix-card h2, .review h2 { font-size: clamp(1.35rem, 2vw, 1.55rem); }
 .gauge {
   --score: 0;
   --band: var(--green);
   --fill: var(--score);
   display: grid;
   place-items: center;
-  width: min(13rem, 100%);
+  width: min(14.5rem, 100%);
   aspect-ratio: 1;
   margin: 0 auto 1.75rem;
   border-radius: 50%;
   background:
-    radial-gradient(closest-side, var(--paper) calc(100% - 1.05rem), transparent calc(100% - 1.05rem + 1px)),
-    conic-gradient(var(--band) calc(var(--fill) * 1%), #ece4d4 0);
+    radial-gradient(closest-side, var(--paper) calc(100% - 1.2rem), transparent calc(100% - 1.2rem + 1px)),
+    conic-gradient(var(--band) calc(var(--fill) * 1%), rgba(255, 255, 255, 0.14) 0);
   animation: gauge-fill 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.gauge[data-band="low"] { --band: var(--red); }
-.gauge[data-band="fair"] { --band: var(--amber); }
-.gauge[data-band="good"] { --band: var(--green); }
+.gauge, .area { --band: var(--band-good); }
+.gauge[data-band="low"], .area[data-band="low"] { --band: var(--band-low); }
+.gauge[data-band="fair"], .area[data-band="fair"] { --band: var(--band-fair); }
 @keyframes gauge-fill { from { --fill: 0; } }
 .total { display: flex; flex-direction: column; align-items: center; margin: 0; text-align: center; }
-.total #total { font-family: var(--display); font-size: 4.4rem; font-weight: 700; line-height: 1; letter-spacing: -0.04em; font-variation-settings: "SOFT" 30, "opsz" 144; }
+.total #total { font-family: var(--display); font-size: 5.4rem; font-weight: 700; line-height: 1; letter-spacing: -0.04em; font-variation-settings: "SOFT" 30, "opsz" 144; }
 .total .out { margin-top: 0.25rem; font-size: 0.92rem; color: var(--soft); }
 
-.area { --bar: var(--green); margin: 0 0 1rem; }
-.area[data-band="low"] { --bar: var(--red); }
-.area[data-band="fair"] { --bar: var(--amber); }
+.area { margin: 0 0 0.85rem; }
 .area p { display: flex; justify-content: space-between; margin: 0 0 0.35rem; font-size: 0.98rem; }
 .area p span { font-variant-numeric: tabular-nums; color: var(--soft); }
-.area progress { display: block; width: 100%; height: 0.65rem; appearance: none; border: 0; border-radius: 1rem; overflow: hidden; background: #ece4d4; }
-.area progress::-webkit-progress-bar { background: #ece4d4; border-radius: 1rem; }
-.area progress::-webkit-progress-value { background: var(--bar); border-radius: 1rem; }
-.area progress::-moz-progress-bar { background: var(--bar); border-radius: 1rem; }
+.area progress { display: block; width: 100%; height: 0.65rem; appearance: none; border: 0; border-radius: 1rem; overflow: hidden; background: rgba(255, 255, 255, 0.14); }
+.area progress::-webkit-progress-bar { background: rgba(255, 255, 255, 0.14); border-radius: 1rem; }
+.area progress::-webkit-progress-value { background: var(--band); border-radius: 1rem; }
+.area progress::-moz-progress-bar { background: var(--band); border-radius: 1rem; }
 
 #tips { margin: 1.2rem 0 0; padding: 0; list-style: none; counter-reset: tip; }
 #tips li { position: relative; padding: 0.9rem 0 0.9rem 2.75rem; border-top: 1px dashed var(--line); counter-increment: tip; }
@@ -248,7 +280,7 @@ button.small { min-height: 2.5rem; margin-top: 0.6rem; padding: 0.45rem 1rem; }
 
 /* Rewrite */
 .rewrite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.5rem clamp(2rem, 5vw, 4.5rem); padding: 4.5rem 0; }
-.rewrite-intro p:last-child { color: var(--soft); max-width: 38ch; }
+.rewrite-intro > p:not(.eyebrow) { color: var(--soft); max-width: 38ch; }
 .rewrite-intro h2 { margin-bottom: 0.9rem; }
 #rewriteForm { padding: clamp(1.4rem, 3.5vw, 2.25rem); background: var(--paper); border-radius: 0.9rem; box-shadow: var(--shadow-soft); }
 .rewrite form label:first-child { margin-top: 0; }
@@ -270,6 +302,68 @@ button.small { min-height: 2.5rem; margin-top: 0.6rem; padding: 0.45rem 1rem; }
 footer { padding: 2rem 0 3rem; color: var(--soft); border-top: 1px solid var(--line); }
 footer p { margin: 0; }
 
+/* Marker strokes on section headings */
+.stroke {
+  --hl: var(--keyword);
+  padding: 0 0.1em;
+  margin: 0 -0.04em;
+  background: linear-gradient(175deg, transparent 0 34%, var(--hl) 34% 94%, transparent 94%);
+  border-radius: 0.3em 0.12em 0.35em 0.1em / 0.15em 0.3em 0.12em 0.3em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.stroke.mint { --hl: var(--result); }
+.stroke.coral { --hl: var(--weak); }
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 1.7em;
+  height: 0.75em;
+  margin-right: 0.55em;
+  vertical-align: -0.08em;
+  background: var(--keyword);
+  border-radius: 0.45em 0.15em 0.5em 0.2em / 0.3em 0.5em 0.2em 0.5em;
+  transform: rotate(-4deg);
+}
+
+/* Before/after example in the rewrite section */
+.example {
+  position: relative;
+  max-width: 30rem;
+  margin: 2rem 0 0;
+  padding: 1.6rem 1.5rem 1.4rem;
+  background: var(--paper);
+  border: 1px solid #e6dcc8;
+  border-radius: 3px;
+  box-shadow: var(--shadow-soft);
+  transform: rotate(-0.8deg);
+}
+.example::before {
+  content: "";
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.4rem;
+  translate: -50% 0;
+  rotate: 3deg;
+  background: rgba(255, 217, 61, 0.55);
+  border-left: 2px dotted rgba(255, 255, 255, 0.6);
+  border-right: 2px dotted rgba(255, 255, 255, 0.6);
+}
+.example figcaption { margin-bottom: 0.9rem; font-family: var(--display); font-weight: 650; font-size: 1.1rem; }
+.ex-tag { margin: 0 0 0.25rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+.ex-tag.after { margin-top: 1rem; color: var(--green); }
+.ex-tag.after::before { content: "\2193  "; }
+.ex-line { margin: 0; line-height: 1.85; }
+.ex-line::before { content: "\2022  "; }
+
+/* Desktop: the sheet stays beside the form while you scroll it */
+@media (min-width: 821px) {
+  .sheet-area { position: sticky; top: 1.5rem; align-self: start; }
+  .sheet { max-height: min(46rem, calc(100vh - 6rem)); }
+}
+
 @media (max-width: 1000px) {
   .how dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -283,6 +377,7 @@ footer p { margin: 0; }
   .top nav { gap: 1.2rem; }
   .lead { max-width: none; }
   #checkForm button[type="submit"] { width: 100%; }
+  .example { transform: none; }
 }
 @media (max-width: 520px) {
   .how dl { grid-template-columns: minmax(0, 1fr); }
@@ -291,5 +386,6 @@ footer p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .gauge { animation: none; }
+  .sheet-fade { transition: none; }
   .top nav a, button, input, textarea { transition: none; }
 }
