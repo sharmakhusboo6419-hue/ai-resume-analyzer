@@ -32,7 +32,8 @@ def test_highlights_do_not_overlap():
 
 def test_bad_uploads(client):
     assert upload(client, keywords=" , ").status_code == 400
-    assert upload(client, name="cv.docx").get_json()["error"] == "Please upload a PDF or TXT file."
+    assert upload(client, name="cv.doc").get_json()["error"] == "Please upload a PDF, Word (.docx) or TXT file."
+    assert "Word file" in upload(client, name="cv.docx").get_json()["error"]
     assert upload(client, name="cv.pdf").status_code == 400
     too_big = upload(client, data=b"a " * 2_500_000)
     assert too_big.status_code == 413 and "4 MB" in too_big.get_json()["error"]
@@ -58,3 +59,13 @@ def test_hourly_limit_and_missing_key(client, monkeypatch):
     assert ask("2.2.2.2") == 200
     monkeypatch.delenv("GEMINI_API_KEY")
     assert ask("3.3.3.3") == 503
+
+
+def test_keywords_from_advert(client):
+    reply = client.post("/api/keywords", json={"advert": "Must know SQL, PowerBI and Excel."})
+    assert reply.get_json() == {"keywords": ["SQL", "PowerBI", "Excel"]}
+    assert client.post("/api/keywords", json={"advert": " "}).status_code == 400
+
+
+def test_weak_phrases_are_highlighted():
+    assert highlight("• Responsible for the website", []) == [["• ", ""], ["Responsible for", "weak"], [" the website", ""]]

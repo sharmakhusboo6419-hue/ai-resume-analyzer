@@ -8,6 +8,7 @@
   --keyword: #ffe34d;
   --result: #a9ecc0;
   --verb: #bcd6ff;
+  --weak: #ffd6d1;
   --error: #b3261e;
 }
 * { box-sizing: border-box; }
@@ -37,6 +38,12 @@ mark { color: inherit; padding: 0.05em 0.18em; border-radius: 0.2em; box-decorat
 mark.keyword { background: var(--keyword); }
 mark.result { background: var(--result); }
 mark.verb { background: var(--verb); }
+mark.weak { background: var(--weak); text-decoration: underline wavy #b3261e; text-underline-offset: 0.2em; }
+button.weak { min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; font: inherit; line-height: inherit; color: inherit; text-decoration: inherit; cursor: pointer; }
+button.weak:hover { background: transparent; }
+mark.weak:has(button:hover) { background: #ffb4ab; }
+.optional { font-weight: 400; color: var(--soft); }
+button.small { min-height: 2.5rem; margin-top: 0.6rem; padding: 0.45rem 1rem; }
 
 .check { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 4.5rem); padding: clamp(1.5rem, 4vw, 3.5rem) 0 4rem; }
 label { display: block; margin: 1.1rem 0 0.35rem; font-weight: 700; }

@@ -32,12 +32,17 @@
           <input id="role" name="role" maxlength="100" placeholder="e.g. Data Analyst" autocomplete="off">
 
           <label for="resume">Your resume</label>
-          <input id="resume" name="resume" type="file" accept=".pdf,.txt" aria-describedby="resumeHint">
-          <p id="resumeHint" class="hint">PDF or TXT, up to 4 MB</p>
+          <input id="resume" name="resume" type="file" accept=".pdf,.docx,.txt" aria-describedby="resumeHint">
+          <p id="resumeHint" class="hint">PDF, Word (.docx) or TXT, up to 4 MB</p>
+
+          <label for="advert">Job advert <span class="optional">(optional)</span></label>
+          <textarea id="advert" rows="4" maxlength="20000" placeholder="Paste the whole job advert here and the skills it asks for are picked out for you" aria-describedby="advertHint"></textarea>
+          <button type="button" id="findKeywords" class="quiet small">Pick out the keywords</button>
+          <p id="advertHint" class="hint" aria-live="polite"></p>
 
           <label for="keywords">Keywords from the job advert</label>
           <textarea id="keywords" name="keywords" rows="3" maxlength="2000" placeholder="e.g. Python, SQL, Power BI, Excel" aria-describedby="keywordsHint"></textarea>
-          <p id="keywordsHint" class="hint">Separate them with commas</p>
+          <p id="keywordsHint" class="hint">Separate them with commas. Other spellings count too, so “JS” counts for JavaScript.</p>
 
           <button type="submit">Check my resume</button>
           <p id="checkError" class="error" role="alert"></p>
@@ -48,7 +53,7 @@
       <div class="sheet-area">
         <div class="legend">
           <span id="sheetLabel">Example</span>
-          <span><mark class="keyword">Keyword</mark> <mark class="result">Result</mark> <mark class="verb">Action verb</mark></span>
+          <span><mark class="keyword">Keyword</mark> <mark class="result">Result</mark> <mark class="verb">Action verb</mark> <mark class="weak">Weak phrase</mark></span>
         </div>
         <div id="sheet" class="sheet" tabindex="0" role="region" aria-label="Resume with highlights"><strong>Asha Rao</strong>
 asha@example.com
@@ -59,7 +64,7 @@ Skills
 Projects
 • <mark class="verb">Built</mark> a sales dashboard in <mark class="keyword">Python</mark> for <mark class="result">200+</mark> users
 • <mark class="verb">Reduced</mark> weekly report time by <mark class="result">30%</mark>
-• Was responsible for the college fest website
+• Was <mark class="weak">responsible for</mark> the college fest website
 • <mark class="verb">Trained</mark> <mark class="result">40 students</mark> in <mark class="keyword">Excel</mark>
 
 Education
@@ -106,7 +111,7 @@ BCA, Bengaluru</div>
       <h2>How the score works</h2>
       <dl>
         <div><dt>Keywords <span>40%</span></dt><dd>How many of your keywords appear as whole words.</dd></div>
-        <div><dt>Experience <span>30%</span></dt><dd>An experience or projects section, action verbs, and results with numbers.</dd></div>
+        <div><dt>Experience <span>30%</span></dt><dd>An experience or projects section, action verbs, and results with numbers. Phrases like “responsible for” are marked in red so you can rewrite them.</dd></div>
         <div><dt>Education <span>15%</span></dt><dd>An education section and a named degree or diploma.</dd></div>
         <div><dt>Structure <span>15%</span></dt><dd>Contact details, a skills section, bullet points and a sensible length.</dd></div>
       </dl>

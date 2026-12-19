@@ -69,9 +69,35 @@ function showMarkdown(box, markdown) {
   }
 }
 
+// Sends one line of the resume to the rewrite box below.
+function rewriteLine(line) {
+  $('bullet').value = line.replace(/^[\s•●▪◦‣*\-–]+/, '').trim();
+  if (!$('bulletRole').value) $('bulletRole').value = checked?.role || '';
+  $('rewriteAnswer').replaceChildren();
+  $('rewrite').scrollIntoView();
+  $('bullet').focus({ preventScroll: true });
+}
+
 function showScore(data) {
   $('sheetLabel').textContent = 'Your resume';
-  $('sheet').replaceChildren(...data.pieces.map(([text, kind]) => kind ? element('mark', text, kind) : text));
+  let offset = 0;
+  $('sheet').replaceChildren(...data.pieces.map(([text, kind]) => {
+    const start = offset;
+    offset += text.length;
+    if (kind !== 'weak') return kind ? element('mark', text, kind) : text;
+    // A weak phrase is a button: it sends its whole line to the rewrite box.
+    const button = element('button', text, 'weak');
+    button.type = 'button';
+    button.title = 'Rewrite this line';
+    const lineStart = data.text.lastIndexOf('\n', start) + 1;
+    const lineEnd = data.text.indexOf('\n', start);
+    const line = data.text.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
+    button.setAttribute('aria-label', `Rewrite: ${line.trim()}`);
+    button.addEventListener('click', () => rewriteLine(line));
+    const mark = element('mark', undefined, 'weak');
+    mark.append(button);
+    return mark;
+  }));
   $('sheet').scrollTop = 0;
   $('total').textContent = Math.round(data.total);
   $('areas').replaceChildren(...['Keywords', 'Experience', 'Education', 'Structure'].map(name => {
@@ -131,11 +157,44 @@ function onSubmit(form, errorBox, busyText, work) {
   });
 }
 
+// Picks the skills out of a pasted job advert and adds them to the keyword box.
+async function findKeywords() {
+  const advert = $('advert').value.trim();
+  if (!advert) throw new Error('Paste the job advert first.');
+  const { keywords } = await sendJson('/api/keywords', { advert });
+  if (!keywords.length) {
+    $('advertHint').textContent = 'No common skills were found in the advert. Type the keywords below instead.';
+    return;
+  }
+  const current = $('keywords').value.split(/[,\n]/).map(word => word.trim()).filter(Boolean);
+  const known = new Set(current.map(word => word.toLowerCase()));
+  const added = keywords.filter(word => !known.has(word.toLowerCase()));
+  $('keywords').value = [...current, ...added].join(', ');
+  $('advertHint').textContent = added.length
+    ? `Added ${added.length} keyword${added.length > 1 ? 's' : ''}. Remove any that do not fit the job.`
+    : 'Those keywords are already in the box.';
+}
+
+$('findKeywords').addEventListener('click', async () => {
+  const button = $('findKeywords');
+  button.disabled = true;
+  $('advertHint').textContent = '';
+  try {
+    await findKeywords();
+  } catch (error) {
+    $('advertHint').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 onSubmit($('checkForm'), $('checkError'), 'Checking...', async () => {
   const role = $('role').value.trim();
   const file = $('resume').files[0];
+  // With an advert but no keywords, pick them out of the advert first.
+  if (!$('keywords').value.trim() && $('advert').value.trim()) await findKeywords();
   if (!role || !file || !$('keywords').value.trim()) {
-    throw new Error('Please fill in the job, choose your resume and add at least one keyword.');
+    throw new Error('Please fill in the job, choose your resume and add keywords or paste the job advert.');
   }
   if (file.size > MAX_BYTES) throw new Error('That file is too big. The limit is 4 MB.');
   const data = await send('/api/score', { body: new FormData($('checkForm')) });

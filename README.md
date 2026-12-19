@@ -4,6 +4,11 @@ Scores a resume against the keywords in a job advert, lists what to fix, and use
 
 The website shows the resume with matched keywords, results and action verbs highlighted.
 
+- Upload a PDF, Word (.docx) or TXT resume.
+- Paste a job advert and the app picks out the skills it asks for as keywords.
+- Other spellings of a skill count as a match: "JS" for JavaScript, "PowerBI" for Power BI, "Postgres" for PostgreSQL.
+- Weak phrases such as "responsible for" or "worked on" are marked in red. Click one to send that line to the bullet rewriter.
+
 ## Run the website
 
 ```bash

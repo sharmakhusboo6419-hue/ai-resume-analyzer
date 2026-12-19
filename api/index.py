@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ai import AIError, analyze_resume, rewrite_bullet  # noqa: E402
-from resume import ResumeError, highlight, parse_keywords, read_resume, score_resume  # noqa: E402
+from resume import ResumeError, highlight, keywords_from_advert, parse_keywords, read_resume, score_resume  # noqa: E402
 
 # On Vercel the files in public/ are served directly. This also serves them on your own computer.
 app = Flask(__name__, static_folder=str(ROOT / "public"), static_url_path="")
@@ -69,11 +69,19 @@ def score():
     keywords = parse_keywords(request.form.get("keywords", "")[:2000])
     if not file or not keywords:
         raise Refused("Please choose your resume and add at least one keyword.", 400)
-    if not (file.filename or "").lower().endswith((".pdf", ".txt")):
-        raise Refused("Please upload a PDF or TXT file.", 400)
+    if not (file.filename or "").lower().endswith((".pdf", ".docx", ".txt")):
+        raise Refused("Please upload a PDF, Word (.docx) or TXT file.", 400)
     text = read_resume(file.filename, file.read())[:30_000]
     result = score_resume(text, keywords)
     return jsonify({**result, "text": text, "pieces": highlight(text, result["matched"])})
+
+
+@app.post("/api/keywords")
+def keywords():
+    advert = json_text("advert", 20_000)
+    if not advert:
+        raise Refused("Please paste the job advert first.", 400)
+    return jsonify(keywords=keywords_from_advert(advert))
 
 
 @app.post("/api/review")

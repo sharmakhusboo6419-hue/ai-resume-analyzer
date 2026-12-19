@@ -62,7 +62,7 @@ with check_tab:
     with st.form("resume_form"):
         left, right = st.columns(2)
         role = left.text_input("Job you are applying for", placeholder="e.g. Data Analyst", max_chars=100)
-        file = left.file_uploader("Your resume (PDF or TXT)", type=["pdf", "txt"])
+        file = left.file_uploader("Your resume (PDF, DOCX or TXT)", type=["pdf", "docx", "txt"])
         raw_keywords = right.text_area(
             "Keywords from the job advert, separated by commas",
             placeholder="e.g. Python, SQL, Power BI, Excel", height=180, max_chars=2000)

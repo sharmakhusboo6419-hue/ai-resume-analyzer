@@ -1,9 +1,11 @@
 import io
+import zipfile
 
 import pytest
 from pypdf import PdfWriter
 
-from resume import ResumeError, has_keyword, parse_keywords, read_resume, score_resume
+from resume import (ResumeError, has_keyword, keywords_from_advert, parse_keywords, read_resume, score_resume,
+                    weak_lines)
 
 GOOD = """Asha Rao
 asha@example.com | +91 98765 43210
@@ -26,6 +28,14 @@ BCA, Presidency College
     ("Uses power\nBI daily", "Power BI", True),
     ("Skilled in SQL.", "sql", True),
     ("Node.js, .NET", ".NET", True),
+    ("Used JS and Postgres", "JavaScript", True),
+    ("Used JS and Postgres", "PostgreSQL", True),
+    ("Built dashboards in PowerBI", "Power BI", True),
+    ("Built dashboards in PowerBI", "dashboard", True),
+    ("Advanced Microsoft Excel", "Excel", True),
+    ("She excels at maths", "Excel", False),
+    ("Sent my CV", "Computer Vision", False),
+    ("Studied ML", "machine learning", True),
 ])
 def test_whole_word_keywords(text, keyword, found):
     assert has_keyword(text, keyword) is found
@@ -72,3 +82,39 @@ def test_bad_files_give_clear_errors():
 def test_text_files():
     assert "Asha" in read_resume("a.TXT", GOOD.encode())
     assert "café" in read_resume("a.txt", ("café " * 40).encode("cp1252"))
+
+
+def test_keywords_from_advert_keep_order_and_spelling():
+    advert = "We want SQL and MS Excel. AWS is a plus, as is machine learning. Excellent communication skills."
+    assert keywords_from_advert(advert) == ["SQL", "MS Excel", "AWS", "Machine Learning", "Communication Skills"]
+    assert keywords_from_advert("Spring 2027 start, express your interest") == []
+
+
+def test_weak_lines_get_a_tip():
+    text = GOOD + "\n• Responsible for the college website\n- Worked on bug fixes"
+    assert weak_lines(text) == ["Responsible for the college website", "Worked on bug fixes"]
+    assert any("2 lines describe duties" in tip for tip in score_resume(text, ["Python"])["tips"])
+
+
+def docx(*paragraphs, header=None):
+    word = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    def body(items):
+        return "".join(
+            f'<w:p>{"<w:pPr><w:numPr/></w:pPr>" if item.startswith("*") else ""}<w:r><w:t>{item.lstrip("*")}</w:t></w:r></w:p>'
+            for item in items)
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        archive.writestr("word/document.xml", f"<w:document {word}><w:body>{body(paragraphs)}</w:body></w:document>")
+        if header:
+            archive.writestr("word/header1.xml", f"<w:hdr {word}>{body([header])}</w:hdr>")
+    return data.getvalue()
+
+
+def test_word_files():
+    lines = GOOD.splitlines()
+    text = read_resume("cv.DOCX", docx(*lines[2:], "*Presented findings to 30 managers", header=lines[1]))
+    assert text.startswith("asha@example.com")
+    assert "• Presented findings to 30 managers" in text
+    assert score_resume(text, ["Python"])["scores"]["Structure"] == 100
+    with pytest.raises(ResumeError, match="Word file"):
+        read_resume("cv.docx", b"not a zip")
